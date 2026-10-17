@@ -1,0 +1,9 @@
+#IntegrationTest Data
+integration-test-config:
+  test_amount_min: 1000
+  test_amount_max: 100000
+  test_source_id_min: 1
+  test_source_id_max: 1000
+  test_destination_id_min: 1
+  test_destination_id_max: 1000
+  test_transaction_count: 1000 #how much transactions will be in kafka.

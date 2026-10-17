@@ -18,3 +18,12 @@
 - When displaying, divide by 100 (USD, EUR, GBP) or show as is (JPY).
 - Inside the code and database, `amount` is always a whole number.
 - `amount` must be greater than 0.
+
+
+## Kafka unavailable Error because of Flush
+
+### Run integration test only with timeout
+
+```bash
+go test -run TestIntegration -count=1 -v ./internal/testutil
+```
