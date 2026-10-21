@@ -27,3 +27,10 @@
 ```bash
 go test -run TestIntegration -count=1 -v ./internal/testutil
 ```
+
+## Run Tests
+
+### Run BenchmarkSaveTransaction Test
+```bash
+go test -bench=BenchmarkSaveTransaction -benchtime=5000x -benchmem -run='^$' ./internal/testutil
+```
