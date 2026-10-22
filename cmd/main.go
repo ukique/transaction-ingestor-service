@@ -28,6 +28,7 @@ func main() {
 		Ctx:         ctx,
 	}
 
+	log.Println("transaction-ingestor-service is running.")
 	err = app.Run(cfg)
 	if err != nil {
 		log.Fatalf("failed to run app: %v", err)

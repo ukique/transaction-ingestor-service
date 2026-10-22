@@ -34,3 +34,8 @@ go test -run TestIntegration -count=1 -v ./internal/testutil
 ```bash
 go test -bench=BenchmarkSaveTransaction -benchtime=5000x -benchmem -run='^$' ./internal/testutil
 ```
+
+### Run BenchmarkTransactionConsumer Test
+```bash
+go test -bench=BenchmarkTransactionConsumer -benchtime=2000x -benchmem -run='^$' ./internal/testutil
+```
