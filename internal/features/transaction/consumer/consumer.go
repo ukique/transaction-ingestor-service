@@ -35,7 +35,7 @@ func (c TransactionConsumer) TransactionConsumer(ctx context.Context) {
 			return err
 		}
 		if err := c.transactionRepo.SaveTransaction(ctx, transaction); err != nil {
-			slog.Error("failed to SaveTransaction", err)
+			slog.Error("failed to SaveTransaction", "error", err)
 			return err
 		}
 		return nil

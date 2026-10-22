@@ -20,7 +20,8 @@ type IntegrationTestConfig struct {
 }
 
 type Config struct {
-	KafkaPort string
+	KafkaPort   string
+	DataBaseURL string
 
 	IntegrationTest IntegrationTestConfig `yaml:"integration-test-config"`
 }
@@ -69,6 +70,7 @@ func LoadConfig() (*Config, error) {
 	}
 
 	config.KafkaPort = os.Getenv("KAFKA_PORT")
+	config.DataBaseURL = os.Getenv("POSTGRES_URL")
 
 	return &config, nil
 }
