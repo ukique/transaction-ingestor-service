@@ -39,3 +39,16 @@ go test -bench=BenchmarkSaveTransaction -benchtime=5000x -benchmem -run='^$' ./i
 ```bash
 go test -bench=BenchmarkTransactionConsumer -benchtime=2000x -benchmem -run='^$' ./internal/testutil
 ```
+
+## Run a LocalStack
+
+```bash
+docker compose -f docker-compose-aws.yml up localstack
+```
+
+## Run a Terraform
+
+```bash
+docker compose -f docker-compose-aws.yml run --rm terraform init
+```
+
