@@ -5,7 +5,7 @@ services:
       - "${AWS_LOCALSTACK_PORT}:4566"
     environment:
       - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN}
-      - SERVICES=s3,dynamodb,sqs,sns
+      - SERVICES=secretsmanager
   terraform: #is a tool container for running
     # docker compose -f docker-compose-aws.yml run --rm terraform init
     image: hashicorp/terraform:1.16
