@@ -1,0 +1,21 @@
+services:
+  localstack:
+    image: localstack/localstack
+    ports:
+      - "${AWS_LOCALSTACK_PORT}:4566"
+    environment:
+      - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN}
+      - SERVICES=secretsmanager
+  terraform: #is a tool container for running
+    # docker compose -f docker-compose-aws.yml run --rm terraform init
+    image: hashicorp/terraform:1.16
+    working_dir: /workspace
+    volumes:
+      - ./terraform:/workspace
+    depends_on:
+      - localstack
+    entrypoint: [ "terraform" ]
+    profiles: [ "tools" ]
+
+volumes:
+  localstack-data:

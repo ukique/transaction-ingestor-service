@@ -50,12 +50,13 @@ func GenerateRecord(transactionID int64, t config.IntegrationTestConfig) (*kgo.R
 // and integration tests. Never use it once the service is connected to
 // the production data source.
 func TestIntegration(t *testing.T) {
-	conf, err := config.LoadConfig()
+	ctx := context.Background()
+	conf, err := config.LoadConfig(ctx)
 	if err != nil {
 		t.Fatalf("failed to load config: %v", err)
 	}
 
-	b, err := kafka.NewBroker(conf.KafkaPort, "transactions")
+	b, err := kafka.NewBroker(conf.AWSSecrets.KafkaPort, "transactions")
 	if err != nil {
 		t.Fatalf("failed to create broker: %v", err)
 	}

@@ -53,14 +53,14 @@ func BenchmarkTransactionConsumer(b *testing.B) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	conf, err := config.LoadConfig()
+	conf, err := config.LoadConfig(ctx)
 	if err != nil {
 		b.Fatalf("failed to load config: %v", err)
 	}
 
-	kafkaAddr := "localhost:" + conf.KafkaPort
+	kafkaAddr := "localhost:" + conf.AWSSecrets.KafkaPort
 
-	pool, err := database.CreateConnection(ctx, conf.DataBaseURL)
+	pool, err := database.CreateConnection(ctx, conf.AWSSecrets.DataBaseURL)
 	if err != nil {
 		b.Fatalf("failed to connect to postgres: %v", err)
 	}
@@ -117,7 +117,7 @@ func BenchmarkTransactionConsumer(b *testing.B) {
 		b.Fatalf("failed to produce records: %v", err)
 	}
 
-	broker, err := kafka.NewBroker(conf.KafkaPort, topic)
+	broker, err := kafka.NewBroker(conf.AWSSecrets.KafkaPort, topic)
 	if err != nil {
 		b.Fatalf("failed to create broker: %v", err)
 	}

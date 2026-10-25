@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 
+	"github.com/ukique/transaction-ingestor-service/internal/config/secrets"
 	"github.com/ukique/transaction-ingestor-service/internal/core/database"
 	"github.com/ukique/transaction-ingestor-service/internal/features/transaction/consumer"
 	"github.com/ukique/transaction-ingestor-service/internal/features/transaction/repository"
@@ -10,18 +11,17 @@ import (
 )
 
 type Config struct {
-	KafkaPort   string
-	PostgresURL string
-	Ctx         context.Context
+	AWSSecrets secrets.AWSSecrets
+	Ctx        context.Context
 }
 
 func Run(cfg Config) error {
-	broker, err := kafka.NewBroker(cfg.KafkaPort, "transactions")
+	broker, err := kafka.NewBroker(cfg.AWSSecrets.KafkaPort, "transactions")
 	if err != nil {
 		return err
 	}
 
-	pool, err := database.CreateConnection(cfg.Ctx, cfg.PostgresURL)
+	pool, err := database.CreateConnection(cfg.Ctx, cfg.AWSSecrets.DataBaseURL)
 	if err != nil {
 		return err
 	}
