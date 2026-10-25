@@ -34,12 +34,12 @@ func truncateTransactionTable(ctx context.Context, pool *pgxpool.Pool) error {
 func BenchmarkSaveTransaction(b *testing.B) {
 	ctx := context.Background()
 
-	conf, err := config.LoadConfig()
+	conf, err := config.LoadConfig(ctx)
 	if err != nil {
 		b.Fatalf("failed to load config: %v", err)
 	}
 
-	pool, err := database.CreateConnection(ctx, conf.DataBaseURL)
+	pool, err := database.CreateConnection(ctx, conf.AWSSecrets.DataBaseURL)
 	if err != nil {
 		b.Fatal(err)
 	}

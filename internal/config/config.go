@@ -1,11 +1,12 @@
 package config
 
 import (
-	"errors"
+	"context"
 	"os"
 	"path/filepath"
 
-	"github.com/joho/godotenv"
+	"github.com/ukique/transaction-ingestor-service/internal/config/secrets"
+	"github.com/ukique/transaction-ingestor-service/internal/core/utils"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -20,42 +21,13 @@ type IntegrationTestConfig struct {
 }
 
 type Config struct {
-	KafkaPort   string
-	DataBaseURL string
-
+	AWSSecrets      secrets.AWSSecrets
 	IntegrationTest IntegrationTestConfig `yaml:"integration-test-config"`
 }
 
-// findProjectRoot walks up from the current working directory until it finds
-// a go.mod file and returns that directory. It is used to locate .env and
-// config.yaml regardless of where the code runs from (e.g. go test runs in
-// the package directory).
-func findProjectRoot() (string, error) {
-	dir, err := os.Getwd()
+func LoadConfig(ctx context.Context) (*Config, error) {
+	root, err := utils.FindProjectRoot()
 	if err != nil {
-		return "", err
-	}
-
-	for {
-		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
-			return dir, nil
-		}
-
-		parent := filepath.Dir(dir)
-		if parent == dir {
-			return "", errors.New("go.mod not found: cannot locate project root")
-		}
-		dir = parent
-	}
-}
-
-func LoadConfig() (*Config, error) {
-	root, err := findProjectRoot()
-	if err != nil {
-		return nil, err
-	}
-
-	if err := godotenv.Load(filepath.Join(root, ".env")); err != nil {
 		return nil, err
 	}
 
@@ -69,8 +41,11 @@ func LoadConfig() (*Config, error) {
 		return nil, err
 	}
 
-	config.KafkaPort = os.Getenv("KAFKA_PORT")
-	config.DataBaseURL = os.Getenv("POSTGRES_URL")
+	awsSecrets, err := secrets.Load(ctx)
+	if err != nil {
+		return nil, err
+	}
+	config.AWSSecrets = awsSecrets
 
 	return &config, nil
 }
