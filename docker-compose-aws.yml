@@ -6,6 +6,9 @@ services:
     environment:
       - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN}
       - SERVICES=secretsmanager
+      - PERSISTENCE=1
+    volumes:
+      - localstack-data:/var/lib/localstack
   terraform: #is a tool container for running
     # docker compose -f docker-compose-aws.yml run --rm terraform init
     image: hashicorp/terraform:1.16
