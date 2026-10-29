@@ -2,10 +2,10 @@ package kafka
 
 import "github.com/twmb/franz-go/pkg/kgo"
 
-func CreateKafkaClient(port string, topics ...string) (*kgo.Client, error) {
+func CreateKafkaClient(port string, group string, topics ...string) (*kgo.Client, error) {
 	client, err := kgo.NewClient(
 		kgo.SeedBrokers("localhost:"+port),
-		kgo.ConsumerGroup("transaction-ingestor"),
+		kgo.ConsumerGroup(group),
 		kgo.ConsumeTopics(topics...),
 		kgo.AllowAutoTopicCreation(),
 		kgo.DisableAutoCommit(),
