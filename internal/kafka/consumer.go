@@ -23,6 +23,11 @@ func (b *Broker) Consume(ctx context.Context, handler func(record *kgo.Record) e
 		fetches.EachRecord(func(r *kgo.Record) {
 			if err := handler(r); err != nil {
 				log.Printf("failed: %v", err)
+				return
+			}
+
+			if err := b.Cl.CommitRecords(ctx, r); err != nil {
+				log.Printf("failed to CommitRecords %d: %v", r.Offset, err)
 			}
 		})
 	}

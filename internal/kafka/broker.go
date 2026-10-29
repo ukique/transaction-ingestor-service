@@ -6,8 +6,8 @@ type Broker struct {
 	Cl *kgo.Client
 }
 
-func NewBroker(port string, topics ...string) (*Broker, error) {
-	cl, err := CreateKafkaClient(port, topics...)
+func NewBroker(port string, group string, topics ...string) (*Broker, error) {
+	cl, err := CreateKafkaClient(port, group, topics...)
 	if err != nil {
 		return nil, err
 	}
