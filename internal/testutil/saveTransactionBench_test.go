@@ -45,6 +45,19 @@ func BenchmarkSaveTransaction(b *testing.B) {
 	}
 	b.Cleanup(pool.Close)
 
+	// Registered right after the pool, so it runs even if setup fails below.
+	// Cleanups run in LIFO order, so this runs before pool.Close.
+	b.Cleanup(func() {
+		if err := truncateTransactionTable(ctx, pool); err != nil {
+			slog.Error("failed to truncateTransactionTable", "err", err)
+		}
+	})
+
+	// Start from a clean table in case a previous run crashed.
+	if err := truncateTransactionTable(ctx, pool); err != nil {
+		b.Fatalf("failed to truncate before run: %v", err)
+	}
+
 	records := make([]models.Transaction, b.N)
 	for i := range records {
 		r, err := GenerateRecord(int64(i), conf.IntegrationTest)
@@ -64,13 +77,4 @@ func BenchmarkSaveTransaction(b *testing.B) {
 			b.Fatal(err)
 		}
 	}
-
-	b.Cleanup(func() {
-		if err := truncateTransactionTable(ctx, pool); err != nil {
-			slog.Error("failed to truncateTransactionTable", "err", err)
-		}
-	})
-
-	b.StopTimer()
-
 }

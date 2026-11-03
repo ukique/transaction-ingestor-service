@@ -117,14 +117,14 @@ func BenchmarkTransactionConsumer(b *testing.B) {
 		b.Fatalf("failed to produce records: %v", err)
 	}
 
-	broker, err := kafka.NewBroker(conf.AWSSecrets.KafkaPort, topic)
+	broker, err := kafka.NewBroker(conf.AWSSecrets.KafkaPort, topic+"-group", topic)
 	if err != nil {
 		b.Fatalf("failed to create broker: %v", err)
 	}
 	b.Cleanup(broker.Close)
 
 	repo := newCountingRepo(pool, b.N)
-	c := consumer.NewTransactionConsumer(repo, broker)
+	c := consumer.NewTransactionConsumer(repo, broker, broker, broker, broker)
 	finished := make(chan struct{})
 
 	b.ReportAllocs()
