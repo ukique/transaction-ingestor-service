@@ -113,9 +113,31 @@ func (c *TransactionConsumer) TransactionConsumer(ctx context.Context) {
 	})
 }
 
+// waitForRetry waits until the retry interval has elapsed since Kafka stored the
+// retry. This lets a consumer resume an interrupted wait after restart
+// without applying the full delay again.
+func waitForRetry(ctx context.Context, recordTimestamp time.Time, retryInterval time.Duration) error {
+	remaining := recordTimestamp.Add(retryInterval).Sub(time.Now())
+	if remaining <= 0 {
+		return nil
+	}
+
+	timer := time.NewTimer(remaining)
+	defer timer.Stop()
+
+	select {
+	case <-timer.C:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
 func (c *TransactionConsumer) Retry1MinuteConsumer(ctx context.Context) {
 	c.retry1MinBroker.Consume(ctx, func(record *kgo.Record) error {
-		time.Sleep(time.Minute) // TODO: replace
+		if err := waitForRetry(ctx, record.Timestamp, time.Minute); err != nil {
+			return err
+		}
 
 		var transaction models.Transaction
 		if err := json.Unmarshal(record.Value, &transaction); err != nil {
@@ -137,7 +159,9 @@ func (c *TransactionConsumer) Retry1MinuteConsumer(ctx context.Context) {
 
 func (c *TransactionConsumer) Retry10MinuteConsumer(ctx context.Context) {
 	c.retry10MinBroker.Consume(ctx, func(record *kgo.Record) error {
-		time.Sleep(10 * time.Minute) // TODO: replace
+		if err := waitForRetry(ctx, record.Timestamp, 10*time.Minute); err != nil {
+			return err
+		}
 
 		var transaction models.Transaction
 		if err := json.Unmarshal(record.Value, &transaction); err != nil {
